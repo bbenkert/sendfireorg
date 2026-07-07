@@ -1,0 +1,214 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <:header>
+    <div class="flex justify-between items-center">
+      <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        Account Security
+      </h2>
+      <div class="space-x-4">
+        <a
+          href={~p"/profile"}
+          class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-xs hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150"
+        >
+          Profile Info
+        </a>
+        <a
+          href={~p"/profile/security"}
+          class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-xs hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150 bg-gray-100"
+        >
+          Security
+        </a>
+      </div>
+    </div>
+  </:header>
+
+  <div class="py-12">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+      <!-- Session Information -->
+      <div class="p-4 sm:p-8 bg-white shadow-sm sm:rounded-lg">
+        <div class="max-w-xl">
+          <section>
+            <header>
+              <h2 class="text-lg font-medium text-gray-900">
+                Session Information
+              </h2>
+              <p class="mt-1 text-sm text-gray-600">
+                Monitor your account activity and sign-in history.
+              </p>
+            </header>
+
+            <div class="mt-6 space-y-6">
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span class="text-gray-600">Total Sign-ins:</span>
+                    <span class="font-medium">{@user.sign_in_count}</span>
+                  </div>
+
+                  <div>
+                    <span class="text-gray-600">Last Sign-in:</span>
+                    <span class="font-medium">
+                      <%= if @user.current_sign_in_at do %>
+                        {time_ago(@user.current_sign_in_at)}
+                        <br />
+                        <span class="text-xs text-gray-500">
+                          {format_datetime(@user.current_sign_in_at)}
+                        </span>
+                      <% else %>
+                        Never
+                      <% end %>
+                    </span>
+                  </div>
+
+                  <div>
+                    <span class="text-gray-600">Last IP Address:</span>
+                    <span class="font-medium font-mono text-xs">
+                      {@user.current_sign_in_ip || "Unknown"}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span class="text-gray-600">Account Created:</span>
+                    <span class="font-medium">
+                      {format_date(@user.inserted_at)}
+                      <br />
+                      <span class="text-xs text-gray-500">{time_ago(@user.inserted_at)}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="p-4 sm:p-8 bg-white shadow-sm sm:rounded-lg">
+        <div class="max-w-xl">
+          <section>
+            <header>
+              <h2 class="text-lg font-medium text-gray-900">
+                Update Password
+              </h2>
+
+              <p class="mt-1 text-sm text-gray-600">
+                Ensure your account is using a long, random password to stay secure.
+              </p>
+            </header>
+
+            <form method="post" action={~p"/password"} class="mt-6 space-y-6">
+              <input
+                type="hidden"
+                name="_csrf_token"
+                value={Plug.CSRFProtection.get_csrf_token()}
+              />
+              <input type="hidden" name="_method" value="put" />
+
+              <div>
+                <.input_label for="update_password_current_password" value="Current Password" />
+                <.text_input
+                  id="update_password_current_password"
+                  name="current_password"
+                  type="password"
+                  class="mt-1 block w-full"
+                  autocomplete="current-password"
+                />
+                <%= if @password_changeset do %>
+                  <.changeset_error
+                    changeset={@password_changeset}
+                    field={:current_password}
+                    class="mt-2"
+                  />
+                <% end %>
+              </div>
+
+              <div>
+                <.input_label for="update_password_password" value="New Password" />
+                <.text_input
+                  id="update_password_password"
+                  name="password"
+                  type="password"
+                  class="mt-1 block w-full"
+                  autocomplete="new-password"
+                />
+                <%= if @password_changeset do %>
+                  <.changeset_error
+                    changeset={@password_changeset}
+                    field={:password}
+                    class="mt-2"
+                  />
+                <% end %>
+              </div>
+
+              <div>
+                <.input_label
+                  for="update_password_password_confirmation"
+                  value="Confirm Password"
+                />
+                <.text_input
+                  id="update_password_password_confirmation"
+                  name="password_confirmation"
+                  type="password"
+                  class="mt-1 block w-full"
+                  autocomplete="new-password"
+                />
+                <%= if @password_changeset do %>
+                  <.changeset_error
+                    changeset={@password_changeset}
+                    field={:password_confirmation}
+                    class="mt-2"
+                  />
+                <% end %>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <.primary_button>Save</.primary_button>
+
+                <%= if Phoenix.Flash.get(@flash, :status) == "password-updated" do %>
+                  <p class="text-sm text-gray-600">Saved.</p>
+                <% end %>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+
+      <!-- Two-Factor Authentication (Future Enhancement) -->
+      <div class="p-4 sm:p-8 bg-white shadow-sm sm:rounded-lg">
+        <div class="max-w-xl">
+          <section>
+            <header>
+              <h2 class="text-lg font-medium text-gray-900">
+                Two-Factor Authentication
+              </h2>
+              <p class="mt-1 text-sm text-gray-600">
+                Add additional security to your account using two-factor authentication.
+              </p>
+            </header>
+
+            <div class="mt-6">
+              <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                  <div class="shrink-0">
+                    <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fill-rule="evenodd"
+                        d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                        clip-rule="evenodd"
+                      >
+                      </path>
+                    </svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-sm text-blue-700">
+                      Two-factor authentication is coming soon! This feature will provide an additional layer of security for your account.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

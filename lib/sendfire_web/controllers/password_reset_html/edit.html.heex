@@ -1,0 +1,57 @@
+<Layouts.guest flash={@flash} current_scope={@current_scope}>
+  <form method="post" action={~p"/reset-password"}>
+    <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+
+    <%!-- Password Reset Token --%>
+    <input type="hidden" name="token" value={@token} />
+
+    <%!-- Email Address --%>
+    <div>
+      <.input_label for="email" value="Email" />
+      <.text_input
+        id="email"
+        class="block mt-1 w-full"
+        type="email"
+        name="email"
+        value={@email}
+        required
+        autofocus
+        autocomplete="username"
+      />
+    </div>
+
+    <%!-- Password --%>
+    <div class="mt-4">
+      <.input_label for="password" value="Password" />
+      <.text_input
+        id="password"
+        class="block mt-1 w-full"
+        type="password"
+        name="password"
+        required
+        autocomplete="new-password"
+      />
+      <.changeset_error changeset={@changeset} field={:password} class="mt-2" />
+    </div>
+
+    <%!-- Confirm Password --%>
+    <div class="mt-4">
+      <.input_label for="password_confirmation" value="Confirm Password" />
+      <.text_input
+        id="password_confirmation"
+        class="block mt-1 w-full"
+        type="password"
+        name="password_confirmation"
+        required
+        autocomplete="new-password"
+      />
+      <.changeset_error changeset={@changeset} field={:password_confirmation} class="mt-2" />
+    </div>
+
+    <div class="flex items-center justify-end mt-4">
+      <.primary_button>
+        Reset Password
+      </.primary_button>
+    </div>
+  </form>
+</Layouts.guest>

@@ -1,0 +1,230 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Header -->
+      <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Message Management</h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">Review and moderate all messages</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg p-6 mb-6">
+        <form method="GET" action={~p"/admin/messages"} class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Search -->
+            <div class="md:col-span-2">
+              <label
+                for="search"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Search</label>
+              <input
+                type="text"
+                name="search"
+                id="search"
+                value={@filters["search"] || ""}
+                placeholder="Search by sender, recipient, or content..."
+                class="block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-xs focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              />
+            </div>
+
+            <!-- Type Filter -->
+            <div>
+              <label
+                for="type"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Type</label>
+              <select
+                name="type"
+                id="type"
+                class="block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-xs focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              >
+                <option value="">All Types</option>
+                <option value="direct" selected={@filters["type"] == "direct"}>Direct</option>
+                <option value="prayer_request" selected={@filters["type"] == "prayer_request"}>
+                  Prayer Request
+                </option>
+                <option value="support" selected={@filters["type"] == "support"}>Support</option>
+              </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div>
+              <label
+                for="status"
+                class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+              >Status</label>
+              <select
+                name="status"
+                id="status"
+                class="block w-full border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-md shadow-xs focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              >
+                <option value="">All</option>
+                <option value="read" selected={@filters["status"] == "read"}>Read</option>
+                <option value="unread" selected={@filters["status"] == "unread"}>Unread</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <button
+              type="submit"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+            >
+              <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                >
+                </path>
+              </svg>
+              Filter
+            </button>
+            <%= if map_size(@filters) > 0 do %>
+              <a
+                href={~p"/admin/messages"}
+                class="inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-md text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+              >
+                Clear Filters
+              </a>
+            <% end %>
+          </div>
+        </form>
+      </div>
+
+      <!-- Messages List -->
+      <div class="bg-white dark:bg-gray-800 shadow-sm rounded-lg overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+            Messages ({@messages.total})
+          </h2>
+        </div>
+
+        <%= if @messages.entries != [] do %>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead class="bg-gray-50 dark:bg-gray-900">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    From/To
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Subject
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Type
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Date
+                  </th>
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                <tr
+                  :for={message <- @messages.entries}
+                  class="hover:bg-gray-50 dark:hover:bg-gray-700"
+                >
+                  <td class="px-6 py-4">
+                    <div class="text-sm font-medium text-gray-900 dark:text-white">
+                      {message.sender.name}
+                    </div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                      to {message.recipient.name}
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <div class="text-sm text-gray-900 dark:text-white truncate max-w-xs">
+                      {message.subject}
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " <>
+                      case message.type do
+                        "direct" -> "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                        "prayer_request" -> "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+                        _ -> "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+                      end}>
+                      {String.capitalize(String.replace(message.type, "_", " "))}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4">
+                    <%= if message.read_at do %>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                        Read
+                      </span>
+                    <% else %>
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                        Unread
+                      </span>
+                    <% end %>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    {Calendar.strftime(message.inserted_at, "%b %d, %Y")}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <a
+                      href={~p"/admin/messages/#{message.id}"}
+                      class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-400 dark:hover:text-indigo-300"
+                    >View</a>
+                    <form
+                      action={~p"/admin/messages/#{message.id}"}
+                      method="POST"
+                      class="inline ml-3"
+                      onsubmit="return confirm('Are you sure you want to delete this message?');"
+                    >
+                      <input
+                        type="hidden"
+                        name="_csrf_token"
+                        value={Plug.CSRFProtection.get_csrf_token()}
+                      />
+                      <input type="hidden" name="_method" value="delete" />
+                      <button
+                        type="submit"
+                        class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                      >Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+            <.pagination_links pagination={@messages} path={~p"/admin/messages"} params={@params} />
+          </div>
+        <% else %>
+          <div class="p-12 text-center">
+            <svg
+              class="mx-auto h-12 w-12 text-gray-400 dark:text-gray-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+              >
+              </path>
+            </svg>
+            <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">
+              No messages found
+            </h3>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              Try adjusting your filters
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

@@ -1,0 +1,324 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <% error? = fn field ->
+    @changeset.action != nil and Keyword.has_key?(@changeset.errors, field)
+  end %>
+  <% profile = Sendfire.Missions.get_profile_by_user(@current_scope.user) %>
+  <div class="min-h-screen bg-gray-50">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <!-- Header -->
+      <div class="mb-8">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">Create Prayer Request</h1>
+            <p class="text-gray-600 mt-1">Share a prayer need with your supporters</p>
+          </div>
+          <a
+            href={~p"/prayer-requests"}
+            class="inline-flex items-center text-sm text-gray-500 hover:text-gray-700"
+          >
+            <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              >
+              </path>
+            </svg>
+            Back to Prayer Requests
+          </a>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="bg-white shadow-sm rounded-lg">
+        <form action={~p"/prayer-requests"} method="POST" class="space-y-6 p-6">
+          <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+
+          <!-- Title -->
+          <div>
+            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
+              Title <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              name="title"
+              id="title"
+              value={@old["title"]}
+              required
+              placeholder="Brief title for your prayer request"
+              class={[
+                "block w-full rounded-md shadow-xs focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                if(error?.(:title), do: "border-red-300", else: "border-gray-300")
+              ]}
+            />
+            <.changeset_error changeset={@changeset} field={:title} class="mt-1" />
+          </div>
+
+          <!-- Content -->
+          <div>
+            <label for="content" class="block text-sm font-medium text-gray-700 mb-1">
+              Prayer Request <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              name="content"
+              id="content"
+              rows="6"
+              required
+              placeholder="Share your prayer request in detail. What specific needs would you like prayer for?"
+              class={[
+                "block w-full rounded-md shadow-xs focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                if(error?.(:body), do: "border-red-300", else: "border-gray-300")
+              ]}
+            >{@old["content"]}</textarea>
+            <.changeset_error changeset={@changeset} field={:body} class="mt-1" />
+          </div>
+
+          <!-- Urgency -->
+          <div>
+            <label for="urgency" class="block text-sm font-medium text-gray-700 mb-1">
+              Priority Level <span class="text-red-500">*</span>
+            </label>
+            <select
+              name="urgency"
+              id="urgency"
+              required
+              class={[
+                "block w-full rounded-md shadow-xs focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                if(error?.(:urgency), do: "border-red-300", else: "border-gray-300")
+              ]}
+            >
+              <option value="">Select priority level</option>
+              <option value="low" selected={@old["urgency"] == "low"}>
+                Low - General prayer request
+              </option>
+              <option value="medium" selected={@old["urgency"] == "medium"}>
+                Medium - Specific need
+              </option>
+              <option value="high" selected={@old["urgency"] == "high"}>
+                High - Urgent need
+              </option>
+            </select>
+            <.changeset_error changeset={@changeset} field={:urgency} class="mt-1" />
+            <p class="mt-1 text-sm text-gray-500">
+              Choose the appropriate priority level for your prayer request
+            </p>
+          </div>
+
+          <!-- Status -->
+          <div>
+            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">
+              Status
+            </label>
+            <select
+              name="status"
+              id="status"
+              class={[
+                "block w-full rounded-md shadow-xs focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                if(error?.(:status), do: "border-red-300", else: "border-gray-300")
+              ]}
+            >
+              <option value="open" selected={(@old["status"] || "open") == "open"}>
+                Open - Currently seeking prayer
+              </option>
+              <option value="answered" selected={@old["status"] == "answered"}>
+                Answered - Prayer has been answered
+              </option>
+              <option value="closed" selected={@old["status"] == "closed"}>
+                Closed - No longer seeking prayer
+              </option>
+            </select>
+            <.changeset_error changeset={@changeset} field={:status} class="mt-1" />
+            <p class="mt-1 text-sm text-gray-500">Most prayer requests start as "Open"</p>
+          </div>
+
+          <!-- Tags -->
+          <div>
+            <label for="tags" class="block text-sm font-medium text-gray-700 mb-1">
+              Tags
+            </label>
+            <input
+              type="text"
+              name="tags"
+              id="tags"
+              value={@old["tags"]}
+              placeholder="e.g. healing, travel, family"
+              class={[
+                "block w-full rounded-md shadow-xs focus:ring-purple-500 focus:border-purple-500 sm:text-sm",
+                if(error?.(:tags), do: "border-red-300", else: "border-gray-300")
+              ]}
+            />
+            <.changeset_error changeset={@changeset} field={:tags} class="mt-1" />
+            <p class="mt-1 text-sm text-gray-500">Separate tags with commas</p>
+          </div>
+
+          <!-- Privacy Notice -->
+          <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
+            <div class="flex">
+              <div class="shrink-0">
+                <svg
+                  class="h-5 w-5 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  >
+                  </path>
+                </svg>
+              </div>
+              <div class="ml-3">
+                <h3 class="text-sm font-medium text-blue-800">Privacy Notice</h3>
+                <div class="mt-2 text-sm text-blue-700">
+                  <p>Your prayer request will be visible to:</p>
+                  <ul class="list-disc list-inside mt-1 space-y-1">
+                    <%= cond do %>
+                      <% profile && profile.safety_mode == 0 -> %>
+                        <li>All registered users of the platform</li>
+                        <li>Your name and location will be visible</li>
+                      <% profile && profile.safety_mode == 1 -> %>
+                        <li>Only your followers and approved supporters</li>
+                        <li>Your name will be visible but location may be limited</li>
+                      <% true -> %>
+                        <li>Only your followers and approved supporters</li>
+                        <li>You will appear as "Anonymous Missionary"</li>
+                    <% end %>
+                  </ul>
+                  <p class="mt-2">
+                    <a href="#" class="text-blue-600 hover:text-blue-500 underline">
+                      Change your privacy settings
+                    </a>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center justify-between pt-6 border-t border-gray-200">
+            <a
+              href={~p"/prayer-requests"}
+              class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-xs text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-colors duration-200"
+            >
+              Cancel
+            </a>
+            <button
+              type="submit"
+              class="inline-flex items-center px-6 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 shadow-xs transition-colors duration-200"
+            >
+              <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                >
+                </path>
+              </svg>
+              Create Prayer Request
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tips -->
+      <div class="bg-white shadow-sm rounded-lg mt-8 p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Tips for Writing Prayer Requests</h3>
+        <div class="space-y-3 text-sm text-gray-600">
+          <div class="flex items-start space-x-3">
+            <div class="shrink-0">
+              <svg
+                class="h-4 w-4 text-purple-500 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                >
+                </path>
+              </svg>
+            </div>
+            <p>
+              <strong>Be specific:</strong>
+              Clear, specific requests help supporters know exactly how to pray.
+            </p>
+          </div>
+          <div class="flex items-start space-x-3">
+            <div class="shrink-0">
+              <svg
+                class="h-4 w-4 text-purple-500 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                >
+                </path>
+              </svg>
+            </div>
+            <p>
+              <strong>Include context:</strong>
+              Help supporters understand the situation and background.
+            </p>
+          </div>
+          <div class="flex items-start space-x-3">
+            <div class="shrink-0">
+              <svg
+                class="h-4 w-4 text-purple-500 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                >
+                </path>
+              </svg>
+            </div>
+            <p>
+              <strong>Consider safety:</strong>
+              Be mindful of sensitive information, especially in restricted areas.
+            </p>
+          </div>
+          <div class="flex items-start space-x-3">
+            <div class="shrink-0">
+              <svg
+                class="h-4 w-4 text-purple-500 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                >
+                </path>
+              </svg>
+            </div>
+            <p>
+              <strong>Update regularly:</strong>
+              Keep supporters informed about how prayers are being answered.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

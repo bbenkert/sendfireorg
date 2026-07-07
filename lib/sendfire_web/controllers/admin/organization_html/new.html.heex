@@ -1,0 +1,168 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="min-h-screen bg-gray-50">
+    <div class="bg-white shadow-xs border-b border-gray-200">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="py-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <nav class="flex" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-4">
+                  <li>
+                    <a href={~p"/admin/organizations"} class="text-gray-400 hover:text-gray-500">
+                      <svg
+                        class="shrink-0 h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 19l-7-7 7-7"
+                        />
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <span class="text-sm font-medium text-gray-500">New Organization</span>
+                  </li>
+                </ol>
+              </nav>
+              <h1 class="mt-2 text-2xl font-bold text-gray-900">Create Organization</h1>
+              <p class="text-gray-600 mt-1">Add a new partnering organization to the platform.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="bg-white shadow-sm rounded-lg">
+        <form method="post" action={~p"/admin/organizations"} class="space-y-6 p-6">
+          <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700">Organization Name</label>
+            <input
+              type="text"
+              name="name"
+              id="name"
+              value={@old["name"]}
+              required
+              class="mt-1 block w-full border-gray-300 rounded-md shadow-xs focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            />
+            <.changeset_error changeset={@changeset} field={:name} class="mt-2" />
+          </div>
+
+          <div>
+            <label for="contact_email" class="block text-sm font-medium text-gray-700">Contact Email</label>
+            <input
+              type="email"
+              name="contact_email"
+              id="contact_email"
+              value={@old["contact_email"]}
+              class="mt-1 block w-full border-gray-300 rounded-md shadow-xs focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            />
+            <.changeset_error changeset={@changeset} field={:contact_email} class="mt-2" />
+          </div>
+
+          <div>
+            <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+            <textarea
+              name="description"
+              id="description"
+              rows="5"
+              class="mt-1 block w-full border-gray-300 rounded-md shadow-xs focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            >{@old["description"]}</textarea>
+            <.changeset_error changeset={@changeset} field={:description} class="mt-2" />
+          </div>
+
+          <div class="border-t border-gray-200 pt-6">
+            <h2 class="text-lg font-medium text-gray-900">Access Settings</h2>
+            <p class="text-sm text-gray-500 mt-1">
+              Control how missionaries and supporters interact with this organization.
+            </p>
+
+            <div class="mt-4 space-y-4">
+              <div class="flex items-start">
+                <div class="flex items-center h-5">
+                  <input type="hidden" name="require_approval" value="0" />
+                  <input
+                    id="require_approval"
+                    name="require_approval"
+                    type="checkbox"
+                    value="1"
+                    checked={@old["require_approval"] == "1"}
+                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded-sm"
+                  />
+                </div>
+                <div class="ml-3 text-sm">
+                  <label for="require_approval" class="font-medium text-gray-700">Require Missionary Approval</label>
+                  <p class="text-gray-500">
+                    Missionary accounts must be approved by an admin before they become visible.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start">
+                <div class="flex items-center h-5">
+                  <input type="hidden" name="public_directory" value="0" />
+                  <input
+                    id="public_directory"
+                    name="public_directory"
+                    type="checkbox"
+                    value="1"
+                    checked={Map.get(@old, "public_directory", "1") == "1"}
+                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded-sm"
+                  />
+                </div>
+                <div class="ml-3 text-sm">
+                  <label for="public_directory" class="font-medium text-gray-700">List in Public Directory</label>
+                  <p class="text-gray-500">
+                    Display this organization for supporters browsing the platform.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start">
+                <div class="flex items-center h-5">
+                  <input type="hidden" name="allow_direct_messages" value="0" />
+                  <input
+                    id="allow_direct_messages"
+                    name="allow_direct_messages"
+                    type="checkbox"
+                    value="1"
+                    checked={Map.get(@old, "allow_direct_messages", "1") == "1"}
+                    class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded-sm"
+                  />
+                </div>
+                <div class="ml-3 text-sm">
+                  <label for="allow_direct_messages" class="font-medium text-gray-700">Allow Direct Messages</label>
+                  <p class="text-gray-500">
+                    Permit supporters to message missionaries from this organization.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+            <a
+              href={~p"/admin/organizations"}
+              class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+            >
+              Cancel
+            </a>
+            <button
+              type="submit"
+              class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+            >
+              Create Organization
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

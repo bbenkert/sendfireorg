@@ -1,0 +1,381 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <:header>
+    <div class="flex justify-between items-center">
+      <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        Profile
+      </h2>
+      <div class="space-x-4">
+        <a
+          href={~p"/profile"}
+          class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-xs hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150 bg-gray-100"
+        >
+          Profile Info
+        </a>
+        <a
+          href={~p"/profile/security"}
+          class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-xs hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25 transition ease-in-out duration-150"
+        >
+          Security
+        </a>
+      </div>
+    </div>
+  </:header>
+
+  <div class="py-12">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+      <div class="p-4 sm:p-8 bg-white shadow-sm sm:rounded-lg">
+        <div class="max-w-xl">
+          <section>
+            <header>
+              <h2 class="text-lg font-medium text-gray-900">
+                Profile Information
+              </h2>
+
+              <p class="mt-1 text-sm text-gray-600">
+                Update your account's profile information and email address.
+              </p>
+            </header>
+
+            <form
+              id="send-verification"
+              method="post"
+              action={~p"/email/verification-notification"}
+            >
+              <input
+                type="hidden"
+                name="_csrf_token"
+                value={Plug.CSRFProtection.get_csrf_token()}
+              />
+            </form>
+
+            <form method="post" action={~p"/profile"} class="mt-6 space-y-6">
+              <input
+                type="hidden"
+                name="_csrf_token"
+                value={Plug.CSRFProtection.get_csrf_token()}
+              />
+              <input type="hidden" name="_method" value="patch" />
+
+              <div>
+                <.input_label for="name" value="Name" />
+                <.text_input
+                  id="name"
+                  name="name"
+                  type="text"
+                  class="mt-1 block w-full"
+                  value={Ecto.Changeset.get_field(@changeset, :name) || @user.name}
+                  required
+                  autofocus
+                  autocomplete="name"
+                />
+                <.changeset_error changeset={@changeset} field={:name} class="mt-2" />
+              </div>
+
+              <div>
+                <.input_label for="email" value="Email" />
+                <.text_input
+                  id="email"
+                  name="email"
+                  type="email"
+                  class="mt-1 block w-full"
+                  value={Ecto.Changeset.get_field(@changeset, :email) || @user.email}
+                  required
+                  autocomplete="username"
+                />
+                <.changeset_error changeset={@changeset} field={:email} class="mt-2" />
+
+                <%= if @user.confirmed_at == nil do %>
+                  <div>
+                    <p class="text-sm mt-2 text-gray-800">
+                      Your email address is unverified.
+                      <button
+                        form="send-verification"
+                        class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        Click here to re-send the verification email.
+                      </button>
+                    </p>
+
+                    <%= if Phoenix.Flash.get(@flash, :status) == "verification-link-sent" do %>
+                      <p class="mt-2 font-medium text-sm text-green-600">
+                        A new verification link has been sent to your email address.
+                      </p>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+
+              <!-- Account Role & Status -->
+              <div class="bg-gray-50 p-4 rounded-lg">
+                <h3 class="font-medium text-gray-900 mb-2">Account Information</h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span class="text-gray-600">Role:</span>
+                    <span class="font-medium">
+                      <%= cond do %>
+                        <% Sendfire.Accounts.User.missionary?(@user) -> %>
+                          Missionary
+                        <% Sendfire.Accounts.User.supporter?(@user) -> %>
+                          Supporter
+                        <% Sendfire.Accounts.User.admin?(@user) -> %>
+                          Administrator
+                        <% true -> %>
+                          Organization Admin
+                      <% end %>
+                    </span>
+                  </div>
+
+                  <%= if Sendfire.Accounts.User.missionary?(@user) do %>
+                    <div>
+                      <span class="text-gray-600">Organization verification:</span>
+                      <span class={[
+                        "font-medium",
+                        if(
+                          @user.missionary_profile &&
+                            Sendfire.Missions.MissionaryProfile.organization_verified?(
+                              @user.missionary_profile
+                            ),
+                          do: "text-green-600",
+                          else: "text-yellow-600"
+                        )
+                      ]}>
+                        <%= if @user.missionary_profile && @user.missionary_profile.organization_id do %>
+                          {Sendfire.Missions.MissionaryProfile.organization_status_label(
+                            @user.missionary_profile
+                          )}
+                        <% else %>
+                          No organization listed
+                        <% end %>
+                      </span>
+                    </div>
+                  <% end %>
+
+                  <div>
+                    <span class="text-gray-600">Status:</span>
+                    <span class={[
+                      "font-medium",
+                      Sendfire.Accounts.User.approved?(@user) && "text-green-600",
+                      Sendfire.Accounts.User.pending?(@user) && "text-yellow-600",
+                      Sendfire.Accounts.User.flagged?(@user) && "text-orange-600",
+                      Sendfire.Accounts.User.suspended?(@user) && "text-red-600"
+                    ]}>
+                      <%= cond do %>
+                        <% Sendfire.Accounts.User.approved?(@user) -> %>
+                          Approved
+                        <% Sendfire.Accounts.User.pending?(@user) -> %>
+                          Pending Approval
+                        <% Sendfire.Accounts.User.flagged?(@user) -> %>
+                          Flagged for Review
+                        <% true -> %>
+                          Suspended
+                      <% end %>
+                    </span>
+                  </div>
+
+                  <div>
+                    <span class="text-gray-600">Member since:</span>
+                    <span class="font-medium">{format_date(@user.inserted_at)}</span>
+                  </div>
+
+                  <div>
+                    <span class="text-gray-600">Sign-ins:</span>
+                    <span class="font-medium">{@user.sign_in_count}</span>
+                  </div>
+                </div>
+              </div>
+
+              <%= if Sendfire.Accounts.User.missionary?(@user) do %>
+                <!-- Organization Selection for Missionaries -->
+                <div>
+                  <.input_label for="organization_id" value="Organization" />
+                  <select
+                    id="organization_id"
+                    name="organization_id"
+                    class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-xs"
+                  >
+                    <option value="">No organization selected</option>
+                    <%= for organization <- @organizations do %>
+                      <option
+                        value={organization.id}
+                        selected={to_string(@user.organization_id) == to_string(organization.id)}
+                      >
+                        {organization.name}
+                      </option>
+                    <% end %>
+                  </select>
+                  <.changeset_error changeset={@changeset} field={:organization_id} class="mt-2" />
+                  <p class="mt-2 text-sm text-gray-600">
+                    Select the organization you serve with. This helps supporters find and connect with missionaries from specific organizations.
+                  </p>
+                </div>
+              <% end %>
+
+              <div class="flex items-center gap-4">
+                <.primary_button>Save</.primary_button>
+
+                <%= if Phoenix.Flash.get(@flash, :status) == "profile-updated" do %>
+                  <p class="text-sm text-gray-600">Saved.</p>
+                <% end %>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-8 bg-white shadow-sm sm:rounded-lg">
+        <div class="max-w-xl">
+          <section>
+            <header>
+              <h2 class="text-lg font-medium text-gray-900">
+                Update Password
+              </h2>
+
+              <p class="mt-1 text-sm text-gray-600">
+                Ensure your account is using a long, random password to stay secure.
+              </p>
+            </header>
+
+            <form method="post" action={~p"/password"} class="mt-6 space-y-6">
+              <input
+                type="hidden"
+                name="_csrf_token"
+                value={Plug.CSRFProtection.get_csrf_token()}
+              />
+              <input type="hidden" name="_method" value="put" />
+
+              <div>
+                <.input_label for="update_password_current_password" value="Current Password" />
+                <.text_input
+                  id="update_password_current_password"
+                  name="current_password"
+                  type="password"
+                  class="mt-1 block w-full"
+                  autocomplete="current-password"
+                />
+              </div>
+
+              <div>
+                <.input_label for="update_password_password" value="New Password" />
+                <.text_input
+                  id="update_password_password"
+                  name="password"
+                  type="password"
+                  class="mt-1 block w-full"
+                  autocomplete="new-password"
+                />
+                <%= if assigns[:password_changeset] do %>
+                  <.changeset_error
+                    changeset={@password_changeset}
+                    field={:password}
+                    class="mt-2"
+                  />
+                <% end %>
+              </div>
+
+              <div>
+                <.input_label
+                  for="update_password_password_confirmation"
+                  value="Confirm Password"
+                />
+                <.text_input
+                  id="update_password_password_confirmation"
+                  name="password_confirmation"
+                  type="password"
+                  class="mt-1 block w-full"
+                  autocomplete="new-password"
+                />
+                <%= if assigns[:password_changeset] do %>
+                  <.changeset_error
+                    changeset={@password_changeset}
+                    field={:password_confirmation}
+                    class="mt-2"
+                  />
+                <% end %>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <.primary_button>Save</.primary_button>
+
+                <%= if Phoenix.Flash.get(@flash, :status) == "password-updated" do %>
+                  <p class="text-sm text-gray-600">Saved.</p>
+                <% end %>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-8 bg-white shadow-sm sm:rounded-lg">
+        <div class="max-w-xl">
+          <section class="space-y-6">
+            <header>
+              <h2 class="text-lg font-medium text-gray-900">
+                Delete Account
+              </h2>
+
+              <p class="mt-1 text-sm text-gray-600">
+                Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.
+              </p>
+            </header>
+
+            <.danger_button type="button" data-modal-open="confirm-user-deletion">
+              Delete Account
+            </.danger_button>
+
+            <div
+              id="confirm-user-deletion"
+              data-modal
+              class="hidden fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
+            >
+              <div class="fixed inset-0 transform transition-all" data-modal-close>
+                <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
+              </div>
+
+              <div class="mb-6 bg-white rounded-lg overflow-hidden shadow-xl transform transition-all sm:w-full sm:max-w-2xl sm:mx-auto">
+                <form method="post" action={~p"/profile"} class="p-6">
+                  <input
+                    type="hidden"
+                    name="_csrf_token"
+                    value={Plug.CSRFProtection.get_csrf_token()}
+                  />
+                  <input type="hidden" name="_method" value="delete" />
+
+                  <h2 class="text-lg font-medium text-gray-900">
+                    Are you sure you want to delete your account?
+                  </h2>
+
+                  <p class="mt-1 text-sm text-gray-600">
+                    Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.
+                  </p>
+
+                  <div class="mt-6">
+                    <.input_label for="password" value="Password" class="sr-only" />
+
+                    <.text_input
+                      id="password"
+                      name="password"
+                      type="password"
+                      class="mt-1 block w-3/4"
+                      placeholder="Password"
+                    />
+                  </div>
+
+                  <div class="mt-6 flex justify-end">
+                    <.secondary_button data-modal-close>
+                      Cancel
+                    </.secondary_button>
+
+                    <.danger_button class="ms-3">
+                      Delete Account
+                    </.danger_button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

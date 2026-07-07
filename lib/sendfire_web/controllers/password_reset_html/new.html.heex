@@ -1,0 +1,31 @@
+<Layouts.guest flash={@flash} current_scope={@current_scope}>
+  <div class="mb-4 text-sm text-gray-600">
+    Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.
+  </div>
+
+  <%!-- Session Status --%>
+  <.auth_session_status class="mb-4" status={Phoenix.Flash.get(@flash, :status)} />
+
+  <form method="post" action={~p"/forgot-password"}>
+    <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+
+    <%!-- Email Address --%>
+    <div>
+      <.input_label for="email" value="Email" />
+      <.text_input
+        id="email"
+        class="block mt-1 w-full"
+        type="email"
+        name="email"
+        required
+        autofocus
+      />
+    </div>
+
+    <div class="flex items-center justify-end mt-4">
+      <.primary_button>
+        Email Password Reset Link
+      </.primary_button>
+    </div>
+  </form>
+</Layouts.guest>

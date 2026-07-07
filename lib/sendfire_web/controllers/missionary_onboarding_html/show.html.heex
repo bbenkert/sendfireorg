@@ -1,0 +1,170 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="min-h-screen bg-gray-50 py-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white shadow-xs rounded-2xl p-8 mb-8">
+        <div class="flex items-start justify-between">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">Welcome to SendFire</h1>
+            <p class="mt-2 text-gray-600">
+              Finish the steps below so our team can verify your account and publish your profile.
+            </p>
+          </div>
+          <div class="hidden md:flex items-center space-x-2 text-sm text-gray-500">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 font-medium">
+              Pending Review
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-2">
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl shadow-sm p-6">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold">
+                1
+              </div>
+              <h2 class="ml-4 text-xl font-semibold text-gray-900">Confirm your organization</h2>
+            </div>
+            <p class="text-gray-600">
+              Add your sending organization if you have one. This step is optional, and you can request a new organization from the settings page if it is not listed.
+            </p>
+            <a
+              href={"#{~p"/missionary-profile/settings"}#organization_id"}
+              class="mt-4 inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition"
+            >
+              Manage organization details
+            </a>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm p-6">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold">
+                2
+              </div>
+              <h2 class="ml-4 text-xl font-semibold text-gray-900">Set safety preferences</h2>
+            </div>
+            <p class="text-gray-600">
+              Review your profile visibility, sensitive information protection, and messaging preferences.
+            </p>
+            <a
+              href={~p"/missionary-profile/settings"}
+              class="mt-4 inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition"
+            >
+              Manage safety settings
+            </a>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm p-6">
+            <div class="flex items-center mb-4">
+              <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold">
+                3
+              </div>
+              <h2 class="ml-4 text-xl font-semibold text-gray-900">Complete your profile</h2>
+            </div>
+            <p class="text-gray-600">
+              Fill out your ministry focus, location details, and prayer priorities so people can pray for your work with clarity.
+            </p>
+            <a
+              href={~p"/profile"}
+              class="mt-4 inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition"
+            >
+              Edit profile details
+            </a>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl shadow-sm p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Account status</h2>
+            <dl class="space-y-4">
+              <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 border border-gray-200">
+                <div>
+                  <dt class="text-sm text-gray-500">Email verification</dt>
+                  <dd class="text-lg font-semibold text-gray-900">Verified</dd>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                  Complete
+                </span>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 border border-gray-200">
+                <div>
+                  <dt class="text-sm text-gray-500">Platform review</dt>
+                  <dd class="text-lg font-semibold text-gray-900">
+                    {if @is_awaiting_approval, do: "Pending approval", else: "Approved"}
+                  </dd>
+                </div>
+                <span class={[
+                  "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
+                  if(@is_awaiting_approval,
+                    do: "bg-yellow-100 text-yellow-800",
+                    else: "bg-green-100 text-green-800"
+                  )
+                ]}>
+                  {if @is_awaiting_approval, do: "In review", else: "Approved"}
+                </span>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-lg bg-gray-50 border border-gray-200">
+                <div>
+                  <dt class="text-sm text-gray-500">Organization</dt>
+                  <dd class="text-lg font-semibold text-gray-900">
+                    {(@profile.organization && @profile.organization.name) || "Not set"}
+                  </dd>
+                </div>
+                <%= if @profile.organization_id do %>
+                  <div class="text-right">
+                    <span class={[
+                      "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
+                      cond do
+                        @profile.organization &&
+                            Sendfire.Accounts.Organization.pending?(@profile.organization) ->
+                          "bg-indigo-100 text-indigo-800"
+
+                        Sendfire.Missions.MissionaryProfile.organization_verified?(@profile) ->
+                          "bg-green-100 text-green-800"
+
+                        true ->
+                          "bg-yellow-100 text-yellow-800"
+                      end
+                    ]}>
+                      <%= if @profile.organization && Sendfire.Accounts.Organization.pending?(@profile.organization) do %>
+                        Awaiting admin approval
+                      <% else %>
+                        {Sendfire.Missions.MissionaryProfile.organization_status_label(@profile)}
+                      <% end %>
+                    </span>
+                    <%= if @profile.organization && Sendfire.Accounts.Organization.pending?(@profile.organization) do %>
+                      <p class="mt-2 text-xs text-indigo-700">
+                        We will notify you once an administrator reviews this new organization.
+                      </p>
+                    <% end %>
+                  </div>
+                <% else %>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-600">
+                    Optional
+                  </span>
+                <% end %>
+              </div>
+            </dl>
+            <p class="mt-4 text-sm text-gray-600">
+              Our team typically reviews new missionary accounts within 2 business days. You will receive an email once your profile is approved. Organization badges are controlled by your organization manager.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Need help?</h2>
+            <p class="text-gray-600">
+              If you need to add a new organization or have safety concerns, reach out to your administrator or email support.
+            </p>
+            <a
+              href="mailto:support@sendfire.org"
+              class="mt-4 inline-flex items-center px-4 py-2 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 rounded-lg font-medium transition"
+            >
+              Contact support
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

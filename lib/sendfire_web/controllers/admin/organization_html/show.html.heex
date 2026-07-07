@@ -1,0 +1,470 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="min-h-screen bg-gray-50">
+    <div class="bg-white shadow-xs border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="py-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <nav class="flex" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-4">
+                  <li>
+                    <a href={~p"/admin/organizations"} class="text-gray-400 hover:text-gray-500">
+                      <svg
+                        class="shrink-0 h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 19l-7-7 7-7"
+                        />
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <span class="text-sm font-medium text-gray-500">{@organization.name}</span>
+                  </li>
+                </ol>
+              </nav>
+              <h1 class="mt-2 text-2xl font-bold text-gray-900">{@organization.name}</h1>
+              <p class="text-gray-600 mt-1">
+                Overview and recent activity for this organization.
+              </p>
+            </div>
+            <div class="flex items-center space-x-3">
+              <a
+                href={~p"/admin/organizations/#{@organization.id}/edit"}
+                class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+              >
+                Edit
+              </a>
+              <form
+                method="post"
+                action={~p"/admin/organizations/#{@organization.id}"}
+                onsubmit="return confirm('Are you sure you want to delete this organization?');"
+              >
+                <input
+                  type="hidden"
+                  name="_csrf_token"
+                  value={Plug.CSRFProtection.get_csrf_token()}
+                />
+                <input type="hidden" name="_method" value="delete" />
+                <button
+                  type="submit"
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200"
+                >
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h2 class="text-lg font-medium text-gray-900">Organization Details</h2>
+            </div>
+            <div class="px-6 py-6 space-y-5">
+              <div>
+                <p class="text-sm font-medium text-gray-500">Slug</p>
+                <p class="mt-1 text-base text-gray-900">{@organization.slug}</p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500">Contact Email</p>
+                <p class="mt-1 text-base text-gray-900">
+                  {@organization.contact_email || "Not provided"}
+                </p>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-500">Description</p>
+                <p class="mt-1 text-base text-gray-900 whitespace-pre-wrap">
+                  {@organization.description || "No description available."}
+                </p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p class="text-sm font-medium text-gray-500">Created</p>
+                  <p class="mt-1 text-base text-gray-900">
+                    {format_date(@organization.inserted_at)}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-500">Last Updated</p>
+                  <p class="mt-1 text-base text-gray-900">{time_ago(@organization.updated_at)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h2 class="text-lg font-medium text-gray-900">Recent Missionaries</h2>
+            </div>
+            <div class="px-6 py-6">
+              <%= if @recent_missionaries == [] do %>
+                <p class="text-sm text-gray-500">No missionary profiles associated yet.</p>
+              <% else %>
+                <ul class="divide-y divide-gray-200">
+                  <li :for={profile <- @recent_missionaries} class="py-4">
+                    <div class="flex items-center justify-between gap-4">
+                      <div>
+                        <p class="text-sm font-medium text-gray-900">
+                          {(profile.user && profile.user.name) || "Missionary"}
+                        </p>
+                        <p class="text-sm text-gray-500">
+                          Joined {time_ago(profile.inserted_at)}
+                        </p>
+                        <div class="mt-2 flex items-center gap-2">
+                          <span class={"inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border " <>
+                            case profile.organization_verification_status do
+                              "verified" -> "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                              "pending" -> "bg-amber-100 text-amber-800 border border-amber-200"
+                              "rejected" -> "bg-rose-100 text-rose-800 border border-rose-200"
+                              _ -> "bg-gray-100 text-gray-800 border border-gray-200"
+                            end}>
+                            {Sendfire.Missions.MissionaryProfile.organization_status_label(
+                              profile
+                            )}
+                          </span>
+                          <%= if profile.organization_verified_at do %>
+                            <span class="text-xs text-gray-400">Verified {time_ago(
+                              profile.organization_verified_at
+                            )}</span>
+                          <% end %>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <a
+                          href={~p"/missionaries/#{profile.user_id}"}
+                          class="text-indigo-600 hover:text-indigo-900 text-sm"
+                        >View</a>
+                        <%= if !Sendfire.Missions.MissionaryProfile.organization_verified?(profile) do %>
+                          <form
+                            method="post"
+                            action={
+                              ~p"/admin/organizations/#{@organization.id}/missionaries/#{profile.id}/verify"
+                            }
+                          >
+                            <input
+                              type="hidden"
+                              name="_csrf_token"
+                              value={Plug.CSRFProtection.get_csrf_token()}
+                            />
+                            <button
+                              type="submit"
+                              class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors duration-200"
+                            >
+                              Verify
+                            </button>
+                          </form>
+                        <% end %>
+                      </div>
+                    </div>
+                  </li>
+                </ul>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+              <h2 class="text-lg font-medium text-gray-900">Status &amp; Actions</h2>
+              <span class={"inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border " <>
+                case @organization.status do
+                  "pending" -> "bg-amber-100 text-amber-800 border border-amber-200"
+                  "approved" -> "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                  "rejected" -> "bg-rose-100 text-rose-800 border border-rose-200"
+                  _ -> "bg-gray-100 text-gray-800 border-gray-200"
+                end}>
+                {String.capitalize(@organization.status)}
+              </span>
+            </div>
+            <div class="px-6 py-6 space-y-6">
+              <div class="space-y-3 text-sm text-gray-600">
+                <div>
+                  <p class="font-medium text-gray-500">Requested By</p>
+                  <p class="mt-1 text-gray-900">
+                    {(@organization.requested_by && @organization.requested_by.name) ||
+                      "Not specified"}
+                  </p>
+                  <%= if @organization.requested_by do %>
+                    <p>{@organization.requested_by.email}</p>
+                  <% end %>
+                </div>
+                <div>
+                  <p class="font-medium text-gray-500">Preferred Manager</p>
+                  <p class="mt-1 text-gray-900">
+                    {(@organization.preferred_manager && @organization.preferred_manager.name) ||
+                      "Not specified"}
+                  </p>
+                  <%= if @organization.preferred_manager do %>
+                    <p>{@organization.preferred_manager.email}</p>
+                  <% end %>
+                </div>
+                <div>
+                  <p class="font-medium text-gray-500">Current Manager</p>
+                  <p class="mt-1 text-gray-900">
+                    {(@organization.manager && @organization.manager.name) || "Not assigned"}
+                  </p>
+                  <%= if @organization.manager do %>
+                    <p>{@organization.manager.email}</p>
+                  <% end %>
+                </div>
+                <%= if @organization.approved_at do %>
+                  <div>
+                    <p class="font-medium text-gray-500">Approved</p>
+                    <p class="mt-1 text-gray-900">{format_datetime(@organization.approved_at)}</p>
+                    <p>
+                      {(Ecto.assoc_loaded?(@organization.approved_by) && @organization.approved_by &&
+                          @organization.approved_by.name) || "System"}
+                    </p>
+                  </div>
+                <% end %>
+                <%= if @organization.rejected_at do %>
+                  <div>
+                    <p class="font-medium text-gray-500">Rejected</p>
+                    <p class="mt-1 text-gray-900">{format_datetime(@organization.rejected_at)}</p>
+                    <p>
+                      {(Ecto.assoc_loaded?(@organization.rejected_by) && @organization.rejected_by &&
+                          @organization.rejected_by.name) || "System"}
+                    </p>
+                  </div>
+                <% end %>
+                <%= if @organization.rejection_reason do %>
+                  <div>
+                    <p class="font-medium text-gray-500">Rejection Notes</p>
+                    <p class="mt-1 text-gray-900 whitespace-pre-wrap">
+                      {@organization.rejection_reason}
+                    </p>
+                  </div>
+                <% end %>
+              </div>
+
+              <%= if @organization.status == "pending" do %>
+                <div class="space-y-6">
+                  <form
+                    method="post"
+                    action={~p"/admin/organizations/#{@organization.id}/approve"}
+                    class="space-y-4"
+                  >
+                    <input
+                      type="hidden"
+                      name="_csrf_token"
+                      value={Plug.CSRFProtection.get_csrf_token()}
+                    />
+
+                    <div>
+                      <label for="approve-manager" class="block text-sm font-medium text-gray-700">Assign Manager</label>
+                      <select
+                        id="approve-manager"
+                        name="manager_user_id"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      >
+                        <option value="">
+                          Use my admin account ({@current_scope.user.name})
+                        </option>
+                        <%= for candidate <- @manager_candidates, candidate.id != @current_scope.user.id do %>
+                          <option
+                            value={candidate.id}
+                            selected={
+                              (@organization.preferred_manager_user_id ||
+                                 @organization.requested_by_user_id ||
+                                 @organization.manager_user_id) == candidate.id
+                            }
+                          >
+                            {candidate.name} ({candidate.email})
+                          </option>
+                        <% end %>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        for="approve-manager-email"
+                        class="block text-sm font-medium text-gray-700"
+                      >Or match by email</label>
+                      <input
+                        id="approve-manager-email"
+                        name="manager_email"
+                        type="email"
+                        placeholder="manager@example.com"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                      />
+                      <p class="mt-1 text-xs text-gray-500">
+                        Provide the email for an existing active user if they are not listed above.
+                      </p>
+                    </div>
+
+                    <button
+                      type="submit"
+                      class="inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors duration-200"
+                    >
+                      Approve Organization
+                    </button>
+                  </form>
+
+                  <form
+                    method="post"
+                    action={~p"/admin/organizations/#{@organization.id}/reject"}
+                    class="space-y-4"
+                  >
+                    <input
+                      type="hidden"
+                      name="_csrf_token"
+                      value={Plug.CSRFProtection.get_csrf_token()}
+                    />
+                    <div>
+                      <label for="reject-reason" class="block text-sm font-medium text-gray-700">Rejection reason</label>
+                      <textarea
+                        id="reject-reason"
+                        name="rejection_reason"
+                        rows="3"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                        placeholder="Share a short explanation to help the requester."
+                      ></textarea>
+                    </div>
+
+                    <button
+                      type="submit"
+                      class="inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-rose-600 hover:bg-rose-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-rose-500 transition-colors duration-200"
+                      onclick="return confirm('Reject this organization request?');"
+                    >
+                      Reject Request
+                    </button>
+                  </form>
+                </div>
+              <% end %>
+              <%= if @organization.status == "approved" do %>
+                <form
+                  method="post"
+                  action={~p"/admin/organizations/#{@organization.id}/manager"}
+                  class="space-y-4"
+                >
+                  <input
+                    type="hidden"
+                    name="_csrf_token"
+                    value={Plug.CSRFProtection.get_csrf_token()}
+                  />
+
+                  <div>
+                    <label for="update-manager" class="block text-sm font-medium text-gray-700">Update manager</label>
+                    <select
+                      id="update-manager"
+                      name="manager_user_id"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                    >
+                      <option value="">Use my admin account ({@current_scope.user.name})</option>
+                      <%= for candidate <- @manager_candidates, candidate.id != @current_scope.user.id do %>
+                        <option
+                          value={candidate.id}
+                          selected={@organization.manager_user_id == candidate.id}
+                        >
+                          {candidate.name} ({candidate.email})
+                        </option>
+                      <% end %>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="manager-email" class="block text-sm font-medium text-gray-700">Or match by email</label>
+                    <input
+                      id="manager-email"
+                      name="manager_email"
+                      type="email"
+                      placeholder="manager@example.com"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-xs focus:border-indigo-500 focus:ring-indigo-500 text-sm"
+                    />
+                    <p class="mt-1 text-xs text-gray-500">
+                      Provide the email for an existing active user if they are not listed above.
+                    </p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                  >
+                    Save Manager
+                  </button>
+                </form>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h2 class="text-lg font-medium text-gray-900">Key Metrics</h2>
+            </div>
+            <div class="px-6 py-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Missionary Profiles</span>
+                <span class="text-lg font-semibold text-gray-900">{@missionary_profiles_count}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-gray-600">Associated Users</span>
+                <span class="text-lg font-semibold text-gray-900">{@users_count}</span>
+              </div>
+              <div class="pt-4 border-t border-gray-200">
+                <p class="text-sm font-medium text-gray-700">Access Settings</p>
+                <dl class="mt-3 space-y-2 text-sm text-gray-600">
+                  <div class="flex items-center justify-between">
+                    <dt>Requires Approval</dt>
+                    <dd class="font-medium">
+                      {if Map.get(@organization.settings || %{}, "require_approval", false),
+                        do: "Yes",
+                        else: "No"}
+                    </dd>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <dt>Public Directory</dt>
+                    <dd class="font-medium">
+                      {if Map.get(@organization.settings || %{}, "public_directory", true),
+                        do: "Enabled",
+                        else: "Hidden"}
+                    </dd>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <dt>Direct Messages</dt>
+                    <dd class="font-medium">
+                      {if Map.get(@organization.settings || %{}, "allow_direct_messages", true),
+                        do: "Allowed",
+                        else: "Disabled"}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-4 border-b border-gray-200">
+              <h2 class="text-lg font-medium text-gray-900">Latest Members</h2>
+            </div>
+            <div class="px-6 py-6">
+              <%= if @recent_members == [] do %>
+                <p class="text-sm text-gray-500">No members have joined yet.</p>
+              <% else %>
+                <ul class="divide-y divide-gray-200">
+                  <li :for={member <- @recent_members} class="py-4">
+                    <p class="text-sm font-medium text-gray-900">{member.name}</p>
+                    <p class="text-sm text-gray-500">{member.email}</p>
+                    <p class="text-xs text-gray-400 mt-1">Added {time_ago(member.inserted_at)}</p>
+                  </li>
+                </ul>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

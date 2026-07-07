@@ -1,0 +1,443 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <% has_filters =
+    Enum.any?(["search", "country", "organization", "ministry_focus", "safety_mode"], fn key ->
+      (@params[key] || "") != ""
+    end) %>
+  <div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-linear-to-b from-orange-50 via-white to-white border-b border-gray-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center">
+        <h1 class="text-3xl font-bold text-gray-900">Missionary Directory</h1>
+        <p class="text-gray-600 mt-2 max-w-xl mx-auto">
+          Discover missionaries and Gospel workers serving around the world &mdash; and stand with them in prayer.
+        </p>
+      </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8">
+        <form method="GET" action={~p"/missionaries"} class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <!-- Search -->
+            <div class="md:col-span-2">
+              <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+              <div class="relative">
+                <input
+                  type="text"
+                  name="search"
+                  id="search"
+                  value={@params["search"]}
+                  placeholder="Search missionaries by name, country, or ministry..."
+                  class="block w-full border-gray-300 rounded-lg shadow-xs focus:ring-blue-500 focus:border-blue-500 sm:text-sm pl-10"
+                />
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg
+                    class="h-5 w-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    >
+                    </path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Country Filter -->
+            <div>
+              <label for="country" class="block text-sm font-medium text-gray-700 mb-1">Country</label>
+              <select
+                name="country"
+                id="country"
+                class="block w-full border-gray-300 rounded-lg shadow-xs focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              >
+                <option value="">All Countries</option>
+                <option
+                  :for={country <- @countries}
+                  value={country}
+                  selected={@params["country"] == country}
+                >
+                  {country}
+                </option>
+              </select>
+            </div>
+
+            <!-- Ministry Focus Filter -->
+            <div>
+              <label for="ministry_focus" class="block text-sm font-medium text-gray-700 mb-1">Ministry Focus</label>
+              <select
+                name="ministry_focus"
+                id="ministry_focus"
+                class="block w-full border-gray-300 rounded-lg shadow-xs focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              >
+                <option value="">All Focuses</option>
+                <option
+                  :for={focus <- @ministry_focuses}
+                  value={focus}
+                  selected={@params["ministry_focus"] == focus}
+                >
+                  {focus}
+                </option>
+              </select>
+            </div>
+
+            <!-- Organization Filter -->
+            <div>
+              <label for="organization" class="block text-sm font-medium text-gray-700 mb-1">Organization</label>
+              <select
+                name="organization"
+                id="organization"
+                class="block w-full border-gray-300 rounded-lg shadow-xs focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              >
+                <option value="">All Organizations</option>
+                <option
+                  :for={organization <- @organizations}
+                  value={organization}
+                  selected={@params["organization"] == organization}
+                >
+                  {organization}
+                </option>
+              </select>
+            </div>
+
+            <!-- Safety Mode Filter -->
+            <div>
+              <label for="safety_mode" class="block text-sm font-medium text-gray-700 mb-1">Safety Mode</label>
+              <select
+                name="safety_mode"
+                id="safety_mode"
+                class="block w-full border-gray-300 rounded-lg shadow-xs focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              >
+                <option value="">All Modes</option>
+                <option value="public" selected={@params["safety_mode"] == "public"}>
+                  Public
+                </option>
+                <option value="limited" selected={@params["safety_mode"] == "limited"}>
+                  Limited
+                </option>
+                <option value="private" selected={@params["safety_mode"] == "private"}>
+                  Private
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center space-x-4">
+              <button
+                type="submit"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+              >
+                <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  >
+                  </path>
+                </svg>
+                Search
+              </button>
+              <%= if has_filters do %>
+                <a
+                  href={~p"/missionaries"}
+                  class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+                >
+                  Clear Filters
+                </a>
+              <% end %>
+            </div>
+            <div class="text-sm text-gray-500">
+              {@missionaries.total} missionaries found
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Missionaries Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <%= if @missionaries.entries == [] do %>
+          <div class="col-span-full">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-12 text-center">
+              <svg
+                class="mx-auto h-16 w-16 text-gray-400 mb-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 48 48"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M34 40h10v-4a6 6 0 00-10.712-3.714M34 40H14m20 0v-4M14 40H4v-4a6 6 0 0110.712-3.714M14 40v-4m0 0a6 6 0 0112 0m-12 0H14"
+                />
+              </svg>
+              <h3 class="text-lg font-medium text-gray-900 mb-2">No missionaries found</h3>
+              <p class="text-gray-500 mb-6">
+                <%= if has_filters do %>
+                  Try adjusting your search filters to find missionaries.
+                <% else %>
+                  There are no missionaries in the directory yet.
+                <% end %>
+              </p>
+              <%= if has_filters do %>
+                <a
+                  href={~p"/missionaries"}
+                  class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700"
+                >
+                  View All Missionaries
+                </a>
+              <% end %>
+            </div>
+          </div>
+        <% else %>
+          <%= for missionary <- @missionaries.entries do %>
+            <% profile = missionary.missionary_profile %>
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden border-t-4 border-t-blue-500">
+              <div class="p-6">
+                <!-- Profile Header -->
+                <div class="flex items-center space-x-4 mb-4">
+                  <div class="shrink-0">
+                    <%!-- For now, always show initials as photo_url field doesn't exist --%>
+                    <div class="h-12 w-12 rounded-full bg-blue-500 flex items-center justify-center">
+                      <span class="text-white font-medium text-lg">
+                        {initial(missionary.name)}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <h3 class="text-lg font-semibold text-gray-900 truncate">
+                      <%= if Sendfire.Missions.MissionaryProfile.private_mode?(profile) do %>
+                        Anonymous Missionary
+                      <% else %>
+                        {missionary.name}
+                      <% end %>
+                    </h3>
+                    <p class="text-sm text-gray-500">
+                      <%= if Sendfire.Missions.MissionaryProfile.private_mode?(profile) do %>
+                        Hidden Location
+                      <% else %>
+                        {(profile && profile.country) || "Country unavailable"}
+                      <% end %>
+                    </p>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                      <%= if Sendfire.Accounts.User.approved?(missionary) do %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
+                          <svg
+                            class="h-3.5 w-3.5 mr-1"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M5 13l4 4L19 7"
+                            >
+                            </path>
+                          </svg>
+                          Verified
+                          <svg
+                            class="h-3 w-3 ml-1 text-emerald-600"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            title="This missionary has been verified by SendFire."
+                          >
+                            <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M12 16h.01M12 10v3"
+                            >
+                            </path>
+                          </svg>
+                        </span>
+                      <% end %>
+
+                      <%= if profile && Sendfire.Missions.MissionaryProfile.organization_verified?(profile) && profile.organization && profile.organization.name do %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                          <svg
+                            class="h-3.5 w-3.5 mr-1"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              d="M4 21h16M4 10h16M4 6h16"
+                            >
+                            </path>
+                          </svg>
+                          {profile.organization.name}
+                        </span>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Ministry Focus -->
+                <%= if profile && profile.ministry_focus do %>
+                  <div class="mb-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      {profile.ministry_focus}
+                    </span>
+                  </div>
+                <% end %>
+
+                <!-- Bio -->
+                <%= if profile && profile.bio do %>
+                  <p class="text-gray-700 text-sm mb-4 line-clamp-3">
+                    {str_limit(profile.bio, 120)}
+                  </p>
+                <% end %>
+
+                <!-- Stats -->
+                <div class="flex items-center justify-between text-sm text-gray-500 mb-4">
+                  <div class="flex items-center space-x-4">
+                    <span class="flex items-center">
+                      <svg
+                        class="h-4 w-4 mr-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                        >
+                        </path>
+                      </svg>
+                      {(profile && Sendfire.Social.followers_count(profile)) || 0}
+                    </span>
+                    <span class="flex items-center">
+                      <svg
+                        class="h-4 w-4 mr-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                        >
+                        </path>
+                      </svg>
+                      {Sendfire.Missions.count_public_updates_for_user(missionary)}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center space-x-3">
+                  <%= if @current_scope && @current_scope.user do %>
+                    <%= if profile && @current_scope.user.id != missionary.id do %>
+                      <%= if profile.id in @following_profile_ids do %>
+                        <form
+                          action={~p"/follow/missionary/#{profile.id}"}
+                          method="POST"
+                          class="flex-1"
+                        >
+                          <input
+                            type="hidden"
+                            name="_csrf_token"
+                            value={Plug.CSRFProtection.get_csrf_token()}
+                          />
+                          <input type="hidden" name="_method" value="delete" />
+                          <button
+                            type="submit"
+                            class="w-full inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+                          >
+                            <svg
+                              class="h-4 w-4 mr-2"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M5 13l4 4L19 7"
+                              >
+                              </path>
+                            </svg>
+                            Following
+                          </button>
+                        </form>
+                      <% else %>
+                        <form
+                          action={~p"/follow/missionary/#{profile.id}"}
+                          method="POST"
+                          class="flex-1"
+                        >
+                          <input
+                            type="hidden"
+                            name="_csrf_token"
+                            value={Plug.CSRFProtection.get_csrf_token()}
+                          />
+                          <button
+                            type="submit"
+                            class="w-full inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+                          >
+                            <svg
+                              class="h-4 w-4 mr-2"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                              >
+                              </path>
+                            </svg>
+                            Follow
+                          </button>
+                        </form>
+                      <% end %>
+                    <% end %>
+                  <% end %>
+                  <a
+                    href={~p"/missionaries/#{missionary.id}"}
+                    class="inline-flex items-center px-3 py-2 border border-gray-300 text-sm font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+                  >
+                    View Profile
+                  </a>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+
+      <!-- Pagination -->
+      <%= if @missionaries.total_pages > 1 do %>
+        <div class="mt-8">
+          <.pagination_links pagination={@missionaries} path={~p"/missionaries"} params={@params} />
+        </div>
+      <% end %>
+    </div>
+  </div>
+</Layouts.app>

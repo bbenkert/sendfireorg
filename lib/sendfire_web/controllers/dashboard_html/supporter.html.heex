@@ -1,0 +1,730 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-white shadow-xs border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="py-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900">
+                Welcome back, {@current_scope.user.name}
+              </h1>
+              <p class="text-gray-600 mt-1">Your supporter dashboard</p>
+            </div>
+            <div class="flex items-center space-x-4">
+              <a
+                href={~p"/missionaries"}
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+              >
+                <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                  >
+                  </path>
+                </svg>
+                Follow More Missionaries
+              </a>
+            </div>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
+            <div class="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  >
+                  </path>
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Following
+                </p>
+                <p class="text-2xl font-bold text-gray-900">{@stats.following_count}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  >
+                  </path>
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Recent Updates
+                </p>
+                <p class="text-2xl font-bold text-gray-900">{@stats.total_updates}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  >
+                  </path>
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Prayer Requests
+                </p>
+                <p class="text-2xl font-bold text-gray-900">{@stats.total_prayer_requests}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  >
+                  </path>
+                </svg>
+              </span>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Prayers Offered
+                </p>
+                <p class="text-2xl font-bold text-gray-900">{@stats.prayers_offered}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Left Column -->
+        <div class="lg:col-span-2 space-y-8">
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                    >
+                    </path>
+                  </svg>
+                </span>
+                <h2 class="text-lg font-semibold text-gray-900">Prayer Requests</h2>
+              </div>
+              <span class="inline-flex items-center rounded-full bg-purple-50 px-3 py-1 text-xs font-medium text-purple-700">{@stats.total_prayer_requests} open</span>
+            </div>
+            <div class="divide-y divide-gray-100">
+              <%= if @latest_prayer_requests == [] do %>
+                <div class="p-8 text-center">
+                  <svg
+                    class="mx-auto h-12 w-12 text-gray-300"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 48 48"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 12l.01 0M12 12l.01 0M16 12l.01 0m0 4l.01 0M20 12l.01 0m0 4l.01 0M4 16l.01 0m0 4l.01 0m0 4l.01 0m0 4l.01 0M4 12l.01 0"
+                    />
+                  </svg>
+                  <h3 class="mt-2 text-sm font-medium text-gray-900">No prayer requests</h3>
+                  <p class="mt-1 text-sm text-gray-500">
+                    Follow missionaries to see their prayer needs here.
+                  </p>
+                </div>
+              <% else %>
+                <%= for {prayer_request, index} <- Enum.with_index(@latest_prayer_requests) do %>
+                  <% has_prayed = MapSet.member?(@prayed_ids, prayer_request.id) %>
+                  <% missionary =
+                    prayer_request.missionary_profile && prayer_request.missionary_profile.user %>
+                  <% prayer_count = Map.get(@prayer_counts, prayer_request.id, 0) %>
+                  <div
+                    class={"p-4 sm:p-5 transition hover:bg-gray-50/60#{if index >= 5, do: " hidden"}"}
+                    data-extra-prayer={if index >= 5, do: "true"}
+                  >
+                    <div class="flex items-start space-x-3">
+                      <div class="shrink-0 mt-1">
+                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold #{case prayer_request.urgency do 0 -> "bg-green-100 text-green-800"; 1 -> "bg-yellow-100 text-yellow-800"; _ -> "bg-red-100 text-red-800" end}"}>
+                          {case prayer_request.urgency do
+                            0 -> "Low"
+                            1 -> "Medium"
+                            _ -> "High"
+                          end} urgency
+                        </span>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-semibold text-gray-900">
+                          {prayer_request.title}
+                        </h4>
+                        <p class="text-sm text-gray-500 mt-1">
+                          {(missionary && missionary.name) || "Missionary update"}
+                        </p>
+                        <p class="text-sm text-gray-700 mt-2">
+                          {str_limit(prayer_request.body, 140)}
+                        </p>
+                        <div class="mt-3 flex items-center justify-between text-xs text-gray-500">
+                          <div class="flex items-center space-x-2">
+                            <span>{prayer_count} {if prayer_count == 1,
+                              do: "prayer",
+                              else: "prayers"}</span>
+                            <span>•</span>
+                            <span>{time_ago(prayer_request.inserted_at)}</span>
+                          </div>
+                          <a
+                            href={~p"/prayer-requests/#{prayer_request.id}"}
+                            class="text-purple-600 hover:text-purple-900 font-medium"
+                          >
+                            View details
+                          </a>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between">
+                          <form
+                            method="POST"
+                            action={~p"/prayer-requests/#{prayer_request.id}/pray"}
+                          >
+                            <input
+                              type="hidden"
+                              name="_csrf_token"
+                              value={Plug.CSRFProtection.get_csrf_token()}
+                            />
+                            <%= if has_prayed do %>
+                              <input type="hidden" name="_method" value="delete" />
+                            <% end %>
+                            <button
+                              type="submit"
+                              class={"inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md #{if has_prayed, do: "bg-green-100 text-green-700 hover:bg-green-200", else: "text-white bg-purple-600 hover:bg-purple-700"} focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"}
+                            >
+                              <%= if has_prayed do %>
+                                ✔ Prayed
+                              <% else %>
+                                Pray now
+                              <% end %>
+                            </button>
+                          </form>
+                          <a
+                            href={~p"/prayer-requests/#{prayer_request.id}/prayer-warriors"}
+                            class="text-xs text-gray-500 hover:text-gray-700"
+                          >
+                            See prayers →
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <%= if length(@latest_prayer_requests) > 5 do %>
+                <button
+                  type="button"
+                  class="inline-flex items-center justify-center rounded-md border border-purple-200 bg-purple-50 px-3 py-2 text-xs font-medium text-purple-700 hover:bg-purple-100 focus:outline-hidden focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+                  data-prayer-toggle
+                >
+                  <span data-prayer-toggle-more>Show more prayers</span>
+                  <span data-prayer-toggle-fewer class="hidden">Show fewer prayers</span>
+                  <svg
+                    class="ml-2 h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    data-prayer-toggle-icon
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    >
+                    </path>
+                  </svg>
+                </button>
+              <% end %>
+              <a
+                href={~p"/prayer-requests"}
+                class="inline-flex items-center text-sm font-medium text-purple-600 hover:text-purple-900"
+              >
+                View all prayer requests
+                <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  >
+                  </path>
+                </svg>
+              </span>
+              <h2 class="text-lg font-semibold text-gray-900">Latest Updates</h2>
+            </div>
+            <div class="divide-y divide-gray-100">
+              <%= if @latest_updates == [] do %>
+                <div class="p-8 text-center">
+                  <svg
+                    class="mx-auto h-12 w-12 text-gray-300"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 48 48"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M34 40h10v-4a6 6 0 00-10.712-3.714M34 40H14m20 0v-4M14 40H4v-4a6 6 0 0110.712-3.714M14 40v-4m0 0a6 6 0 0112 0m-12 0H14"
+                    />
+                  </svg>
+                  <h3 class="mt-2 text-sm font-medium text-gray-900">No recent updates</h3>
+                  <p class="mt-1 text-sm text-gray-500">
+                    Follow some missionaries to see their updates here.
+                  </p>
+                  <div class="mt-6">
+                    <a
+                      href={~p"/missionaries"}
+                      class="inline-flex items-center px-4 py-2 border border-transparent shadow-xs text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700"
+                    >
+                      Discover Missionaries
+                    </a>
+                  </div>
+                </div>
+              <% else %>
+                <%= for update <- @latest_updates do %>
+                  <% missionary_profile = update.user && update.user.missionary_profile %>
+                  <div class="p-5 sm:p-6 transition hover:bg-gray-50/60">
+                    <div class="flex items-start space-x-4">
+                      <div class="shrink-0">
+                        <div class="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center">
+                          <span class="text-white font-medium">{initial(
+                            (update.user && update.user.name) || "M"
+                          )}</span>
+                        </div>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                          <div>
+                            <h3 class="text-sm font-medium text-gray-900">
+                              {(update.user && update.user.name) || "Missionary Update"}
+                            </h3>
+                            <%= if missionary_profile && missionary_profile.organization do %>
+                              <p class="text-xs text-gray-500 mt-0.5">
+                                {missionary_profile.organization.name}
+                              </p>
+                            <% end %>
+                          </div>
+                          <span class="text-sm text-gray-500">{time_ago(
+                            update.published_at || update.inserted_at
+                          )}</span>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 mt-1">{update.title}</h4>
+                        <p class="text-gray-700 mt-2">
+                          {Sendfire.Missions.MissionaryUpdate.excerpt(update, 200)}
+                        </p>
+                        <%= if missionary_profile do %>
+                          <div class="mt-3 flex items-center space-x-4">
+                            <a
+                              href={~p"/missionaries/#{update.user.id}"}
+                              class="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
+                            >
+                              View Missionary Profile →
+                            </a>
+                            <span class="inline-flex items-center rounded-full bg-gray-100 px-3 py-0.5 text-xs font-medium text-gray-700">
+                              {Sendfire.Missions.MissionaryProfile.location_display_for(
+                                missionary_profile
+                              )}
+                            </span>
+                          </div>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                  >
+                  </path>
+                </svg>
+              </span>
+              <h2 class="text-lg font-semibold text-gray-900">
+                Recommended Missionaries to Follow
+              </h2>
+            </div>
+            <div class="p-6">
+              <%= if @recommended_missionaries == [] do %>
+                <div class="text-center text-sm text-gray-500">
+                  We will suggest missionaries for you once you start engaging with the community.
+                </div>
+              <% else %>
+                <% recommended_count = length(@recommended_missionaries) %>
+                <%= for {profile, index} <- Enum.with_index(@recommended_missionaries) do %>
+                  <% follows_count = Sendfire.Social.followers_count(profile) %>
+                  <div class={"flex items-start justify-between py-4 #{if index < recommended_count - 1, do: "border-b border-gray-100", else: ""}"}>
+                    <div class="flex items-start space-x-3">
+                      <div class="h-10 w-10 rounded-full bg-indigo-500 flex items-center justify-center text-white font-semibold">
+                        {initial(profile.user.name)}
+                      </div>
+                      <div>
+                        <h3 class="text-sm font-semibold text-gray-900">{profile.user.name}</h3>
+                        <p class="text-sm text-gray-500">
+                          {(profile.organization && profile.organization.name) ||
+                            "Independent Missionary"}
+                        </p>
+                        <p class="text-xs text-gray-400 mt-1">
+                          {Sendfire.Missions.MissionaryProfile.location_display_for(profile)}
+                        </p>
+                        <div class="mt-2 flex items-center space-x-2 text-xs text-gray-500">
+                          <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 font-medium">{follows_count} {if follows_count ==
+                                                                                                                                          1,
+                                                                                                                                        do:
+                                                                                                                                          "follower",
+                                                                                                                                        else:
+                                                                                                                                          "followers"}</span>
+                          <% prayer_preview =
+                            Sendfire.Prayers.list_open_for_profiles([profile.id], 1) %>
+                          <%= if prayer_preview != [] do %>
+                            <span>•</span>
+                            <span class="truncate">{hd(prayer_preview).title}</span>
+                          <% end %>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <a
+                        href={~p"/missionaries/#{profile.user.id}"}
+                        class="text-xs text-gray-600 hover:text-gray-900 font-medium"
+                      >View</a>
+                      <form method="POST" action={~p"/follow/missionary/#{profile.id}"}>
+                        <input
+                          type="hidden"
+                          name="_csrf_token"
+                          value={Plug.CSRFProtection.get_csrf_token()}
+                        />
+                        <button
+                          type="submit"
+                          class="inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        >
+                          Follow
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="lg:col-span-1 space-y-6">
+          <div class="bg-linear-to-b  from-orange-50 via-white to-white border-b border-gray-100  shadow-sm rounded-2xl p-6 space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-fullp-1.5">
+                <img src={~p"/logobird.png"} alt="SendFire" class="h-full w-full object-contain" />
+              </span>
+              <div>
+                <p class="text-sm uppercase tracking-wide text-indigo-500">SendFire.org</p>
+                <h3 class="text-lg font-semibold">Built to Lift Missionaries in Prayer</h3>
+              </div>
+            </div>
+            <p class=" text-sm leading-relaxed">
+              SendFire.org is a mission-centered prayer platform from SendFire. SendFire.net is the home for SendFire LLC, software, services, projects, and SendFire Cloud.
+            </p>
+            <a
+              href={~p"/about"}
+              class="inline-flex items-center text-sm font-semibold  hover:text-indigo-800"
+            >
+              Learn more about our mission
+              <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                >
+                </path>
+              </svg>
+            </a>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8"
+                    />
+                  </svg>
+                </span>
+                <h2 class="text-lg font-semibold text-gray-900">Messages</h2>
+              </div>
+              <%= if @unread_messages_count > 0 do %>
+                <span class="inline-flex items-center rounded-full bg-indigo-100 px-3 py-0.5 text-xs font-medium text-indigo-700">{@unread_messages_count} unread</span>
+              <% end %>
+            </div>
+            <div class="p-6 space-y-4">
+              <%= if @recent_messages == [] do %>
+                <div class="text-sm text-gray-500">
+                  Your conversations will appear here once you start messaging missionaries and supporters.
+                </div>
+              <% else %>
+                <%= for message <- @recent_messages do %>
+                  <% is_sender = message.sender_id == @current_scope.user.id %>
+                  <% counterparty = if is_sender, do: message.recipient, else: message.sender %>
+                  <a
+                    href={~p"/messages/#{message.id}"}
+                    class="block rounded-xl border border-gray-100 px-4 py-3 transition hover:border-indigo-200 hover:bg-indigo-50/40"
+                  >
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <p class="text-sm font-semibold text-gray-900">{message.subject}</p>
+                        <p class="mt-0.5 text-xs text-gray-500">
+                          {if is_sender, do: "To", else: "From"} {(counterparty &&
+                                                                     counterparty.name) ||
+                            "Unknown user"} · {time_ago(message.inserted_at)}
+                        </p>
+                      </div>
+                      <div class="flex flex-col items-end gap-1">
+                        <span class="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-[0.65rem] font-medium text-indigo-700">
+                          {case message.type do
+                            "direct" -> "Direct"
+                            "encouragement" -> "Encouragement"
+                            "partnership" -> "Partnership"
+                            "prayer_request" -> "Prayer Request"
+                            _ -> "Message"
+                          end}
+                        </span>
+                        <%= if !message.is_read && !is_sender do %>
+                          <span class="inline-flex items-center rounded-full bg-indigo-600 px-2 py-0.5 text-[0.65rem] font-medium text-white">Unread</span>
+                        <% end %>
+                      </div>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-700">
+                      {str_limit(Sendfire.Messaging.Message.preview(message, 140), 140)}
+                    </p>
+                  </a>
+                <% end %>
+              <% end %>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+              <a
+                href={~p"/messages/new"}
+                class="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-800"
+              >
+                Compose message
+                <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              </a>
+              <a
+                href={~p"/messages"}
+                class="inline-flex items-center text-sm font-medium text-gray-600 hover:text-gray-900"
+              >
+                View inbox
+                <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  >
+                  </path>
+                </svg>
+              </span>
+              <h2 class="text-lg font-semibold text-gray-900">
+                Following ({length(@followed_missionary_profiles)})
+              </h2>
+            </div>
+            <div class="divide-y divide-gray-100">
+              <%= if @followed_missionary_profiles == [] do %>
+                <div class="p-8 text-center">
+                  <h3 class="text-sm font-medium text-gray-900">Not following anyone yet</h3>
+                  <p class="mt-1 text-sm text-gray-500">
+                    Discover missionaries to start following their updates.
+                  </p>
+                  <div class="mt-4">
+                    <a
+                      href={~p"/missionaries"}
+                      class="text-sm text-blue-600 hover:text-blue-900 font-medium"
+                    >
+                      Find missionaries →
+                    </a>
+                  </div>
+                </div>
+              <% else %>
+                <%= for profile <- @followed_missionary_profiles do %>
+                  <div class="p-4 transition hover:bg-gray-50/60">
+                    <div class="flex items-center space-x-3">
+                      <div class="shrink-0">
+                        <div class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center">
+                          <span class="text-white text-sm font-medium">{initial(profile.user.name)}</span>
+                        </div>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-medium text-gray-900">{profile.user.name}</h4>
+                        <p class="text-sm text-gray-500">{profile.country}</p>
+                      </div>
+                      <a
+                        href={~p"/missionaries/#{profile.user.id}"}
+                        class="text-sm text-blue-600 hover:text-blue-900"
+                      >
+                        View
+                      </a>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8c-.638 0-1.264.127-1.846.373l-.154.064c-.72.307-1.31.728-1.75 1.246-.527.618-.813 1.343-.813 2.066 0 1.87 2.004 3.29 3.89 4.502.521.348 1.03.688 1.474 1.043.444-.355.953-.695 1.474-1.043 1.886-1.212 3.89-2.632 3.89-4.502 0-.723-.286-1.448-.813-2.066-.44-.518-1.03-.939-1.75-1.246l-.154-.064C13.264 8.127 12.638 8 12 8z"
+                  />
+                </svg>
+              </span>
+              <h2 class="text-lg font-semibold text-gray-900">Your Recent Prayer Activity</h2>
+            </div>
+            <div class="p-6 space-y-4">
+              <%= if @recent_prayer_activity == [] do %>
+                <p class="text-sm text-gray-500">
+                  Your prayer history will appear here once you begin praying for requests.
+                </p>
+              <% else %>
+                <%= for prayer_action <- @recent_prayer_activity do %>
+                  <% activity_missionary =
+                    prayer_action.prayer_request.missionary_profile &&
+                      prayer_action.prayer_request.missionary_profile.user %>
+                  <div class="flex items-start space-x-3">
+                    <div class="h-8 w-8 rounded-full bg-amber-500 flex items-center justify-center text-white text-sm font-semibold">
+                      {initial((activity_missionary && activity_missionary.name) || "M")}
+                    </div>
+                    <div class="flex-1">
+                      <p class="text-sm text-gray-700">
+                        You prayed for
+                        <span class="font-semibold">{prayer_action.prayer_request.title}</span>
+                        from
+                        <span class="font-semibold">{(activity_missionary &&
+                                                        activity_missionary.name) ||
+                          "a missionary"}</span>
+                      </p>
+                      <div class="mt-1 flex items-center text-xs text-gray-500 space-x-2">
+                        <span>{time_ago(prayer_action.inserted_at)}</span>
+                        <span>•</span>
+                        <a
+                          href={~p"/prayer-requests/#{prayer_action.prayer_request.id}"}
+                          class="text-indigo-600 hover:text-indigo-800 font-medium"
+                        >View request</a>
+                      </div>
+                    </div>
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.querySelector('[data-prayer-toggle]');
+      if (!toggle) return;
+      toggle.addEventListener('click', function () {
+        var expanded = toggle.getAttribute('data-expanded') === 'true';
+        expanded = !expanded;
+        toggle.setAttribute('data-expanded', expanded ? 'true' : 'false');
+        document.querySelectorAll('[data-extra-prayer]').forEach(function (el) {
+          el.classList.toggle('hidden', !expanded);
+        });
+        toggle.querySelector('[data-prayer-toggle-more]').classList.toggle('hidden', expanded);
+        toggle.querySelector('[data-prayer-toggle-fewer]').classList.toggle('hidden', !expanded);
+        var icon = toggle.querySelector('[data-prayer-toggle-icon]');
+        icon.classList.toggle('transform', expanded);
+        icon.classList.toggle('rotate-180', expanded);
+      });
+    })();
+  </script>
+</Layouts.app>

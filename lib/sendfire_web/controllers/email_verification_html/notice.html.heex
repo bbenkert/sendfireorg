@@ -1,0 +1,67 @@
+<Layouts.guest flash={@flash} current_scope={@current_scope}>
+  <div class="mb-4 text-sm text-gray-600">
+    Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.
+  </div>
+
+  <%= if Phoenix.Flash.get(@flash, :status) == "verification-link-sent" do %>
+    <div class="mb-4 font-medium text-sm text-green-600">
+      A new verification link has been sent to the email address you provided during registration.
+    </div>
+  <% end %>
+
+  <div class="mt-4 text-sm text-gray-600">
+    Leave this page open—we will automatically continue once your email is verified.
+  </div>
+
+  <div class="mt-6 flex items-center justify-between">
+    <form method="post" action={~p"/email/verification-notification"}>
+      <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+
+      <div>
+        <.primary_button>
+          Resend Verification Email
+        </.primary_button>
+      </div>
+    </form>
+
+    <form method="post" action={~p"/logout"}>
+      <input type="hidden" name="_csrf_token" value={Plug.CSRFProtection.get_csrf_token()} />
+
+      <button
+        type="submit"
+        class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+      >
+        Log Out
+      </button>
+    </form>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const statusUrl = '/verify-email/status';
+      const pollInterval = 4000;
+
+      const checkStatus = () => {
+        fetch(statusUrl, {
+          headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          credentials: 'same-origin',
+        })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            if (data && data.verified) {
+              window.location.replace(data.redirect_url);
+            }
+          })
+          .catch(() => {
+            // Silently ignore transient polling errors.
+          });
+      };
+
+      checkStatus();
+      setInterval(checkStatus, pollInterval);
+    });
+  </script>
+</Layouts.guest>

@@ -1,0 +1,376 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-white shadow-xs border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="py-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+              <p class="text-gray-600 mt-1">Platform overview and management</p>
+            </div>
+            <div class="flex items-center space-x-4">
+              <a
+                href={~p"/admin/users"}
+                class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+              >
+                Manage Users
+              </a>
+              <a
+                href={~p"/admin/organizations"}
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+              >
+                Manage Organizations
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Users -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="shrink-0">
+                <svg
+                  class="h-6 w-6 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"
+                  >
+                  </path>
+                </svg>
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-500 truncate">
+                    Total Users
+                  </dt>
+                  <dd class="text-lg font-medium text-gray-900">
+                    {@stats.total_users}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="bg-gray-50 px-5 py-3">
+            <div class="text-sm">
+              <span class="text-gray-600">{@stats.new_users_this_month} new this month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Missionaries -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="shrink-0">
+                <svg
+                  class="h-6 w-6 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  >
+                  </path>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  >
+                  </path>
+                </svg>
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-500 truncate">
+                    Active Missionaries
+                  </dt>
+                  <dd class="text-lg font-medium text-gray-900">
+                    {@stats.active_missionaries}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="bg-gray-50 px-5 py-3">
+            <div class="text-sm flex items-center justify-between">
+              <span class="text-gray-600">{@stats.new_missionaries_this_month} new this month</span>
+              <%= if @stats.pending_missionaries > 0 do %>
+                <a href={~p"/admin/users?role=1&status=0"} class="text-yellow-600 font-medium">
+                  {@stats.pending_missionaries} pending
+                </a>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prayer Requests -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="shrink-0">
+                <svg
+                  class="h-6 w-6 text-purple-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  >
+                  </path>
+                </svg>
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-500 truncate">
+                    Prayer Requests
+                  </dt>
+                  <dd class="text-lg font-medium text-gray-900">
+                    {@stats.total_prayer_requests}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="bg-gray-50 px-5 py-3">
+            <div class="text-sm flex items-center justify-between">
+              <span class="text-gray-600">{@stats.active_prayer_requests} active</span>
+              <%= if @stats.urgent_prayer_requests > 0 do %>
+                <span class="text-red-600 font-medium">{@stats.urgent_prayer_requests} urgent</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Organizations -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+          <div class="p-5">
+            <div class="flex items-center">
+              <div class="shrink-0">
+                <svg
+                  class="h-6 w-6 text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                  >
+                  </path>
+                </svg>
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dl>
+                  <dt class="text-sm font-medium text-gray-500 truncate">
+                    Organizations
+                  </dt>
+                  <dd class="text-lg font-medium text-gray-900">
+                    {@stats.total_organizations}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="bg-gray-50 px-5 py-3">
+            <div class="text-sm">
+              <span class="text-gray-600">{@stats.active_organizations} active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Recent Users -->
+        <div class="bg-white shadow-sm rounded-lg">
+          <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">Recent Users</h3>
+          </div>
+          <div class="divide-y divide-gray-200">
+            <%= if @recent_users == [] do %>
+              <div class="p-6 text-center text-gray-500">
+                No recent users
+              </div>
+            <% else %>
+              <%= for user <- @recent_users do %>
+                <div class="p-6">
+                  <div class="flex items-center space-x-4">
+                    <div class="shrink-0">
+                      <div class="h-10 w-10 rounded-full bg-gray-500 flex items-center justify-center">
+                        <span class="text-white font-medium">{initial(user.name)}</span>
+                      </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-gray-900">{user.name}</p>
+                        <%= cond do %>
+                          <% Sendfire.Accounts.User.missionary?(user) -> %>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                              Missionary
+                            </span>
+                          <% Sendfire.Accounts.User.admin?(user) -> %>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                              Admin
+                            </span>
+                          <% Sendfire.Accounts.User.organization_admin?(user) -> %>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                              Org Admin
+                            </span>
+                          <% true -> %>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                              Supporter
+                            </span>
+                        <% end %>
+                      </div>
+                      <p class="text-sm text-gray-500">{user.email}</p>
+                      <p class="text-xs text-gray-400">Joined {time_ago(user.inserted_at)}</p>
+                    </div>
+                    <div class="shrink-0">
+                      <a
+                        href={~p"/admin/users/#{user.id}"}
+                        class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
+                      >
+                        View
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+          <div class="px-6 py-4 border-t border-gray-200">
+            <a
+              href={~p"/admin/users"}
+              class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
+            >
+              View all users →
+            </a>
+          </div>
+        </div>
+
+        <!-- Recent Prayer Requests -->
+        <div class="bg-white shadow-sm rounded-lg">
+          <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">Recent Prayer Requests</h3>
+          </div>
+          <div class="divide-y divide-gray-200">
+            <%= if @recent_prayer_requests == [] do %>
+              <div class="p-6 text-center text-gray-500">
+                No recent prayer requests
+              </div>
+            <% else %>
+              <%= for prayer_request <- @recent_prayer_requests do %>
+                <div class="p-6">
+                  <div class="flex items-start space-x-4">
+                    <div class="shrink-0">
+                      <div class={"h-3 w-3 rounded-full #{case prayer_request.urgency do
+                        0 -> "bg-green-500"
+                        1 -> "bg-yellow-500"
+                        _ -> "bg-red-500"
+                      end} mt-2"}>
+                      </div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-medium text-gray-900">{prayer_request.title}</h4>
+                        <span class="text-xs text-gray-500">{time_ago(prayer_request.inserted_at)}</span>
+                      </div>
+                      <p class="text-sm text-gray-500">
+                        {(prayer_request.missionary_profile &&
+                            prayer_request.missionary_profile.user &&
+                            prayer_request.missionary_profile.user.name) || "Missionary"}
+                      </p>
+                      <p class="text-sm text-gray-700 mt-1">
+                        {str_limit(prayer_request.body, 80)}
+                      </p>
+                      <div class="mt-2 flex items-center space-x-4 text-xs text-gray-500">
+                        <span>{Sendfire.Prayers.prayer_count(prayer_request)} prayers</span>
+                        <span class={"inline-flex items-center px-2 py-0.5 rounded-full font-semibold #{case prayer_request.status do
+                          0 -> "bg-blue-100 text-blue-800"
+                          1 -> "bg-green-100 text-green-800"
+                          _ -> "bg-gray-100 text-gray-800"
+                        end}"}>
+                          {case prayer_request.status do
+                            0 -> "Open"
+                            1 -> "Answered"
+                            _ -> "Closed"
+                          end}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="shrink-0">
+                      <a
+                        href={~p"/prayer-requests/#{prayer_request.id}"}
+                        class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
+                      >
+                        View
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+          <div class="px-6 py-4 border-t border-gray-200">
+            <a
+              href={~p"/prayer-requests"}
+              class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
+            >
+              View all prayer requests →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Health -->
+      <div class="bg-white shadow-sm rounded-lg mt-8">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900">System Health</h3>
+        </div>
+        <div class="p-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-green-600">{@stats.user_engagement_rate}%</div>
+              <div class="text-sm text-gray-500">User Engagement Rate</div>
+              <div class="text-xs text-gray-400 mt-1">Users active in last 30 days</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-blue-600">{@stats.avg_prayers_per_request}</div>
+              <div class="text-sm text-gray-500">Avg Prayers per Request</div>
+              <div class="text-xs text-gray-400 mt-1">Community prayer engagement</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-purple-600">{@stats.total_prayer_actions}</div>
+              <div class="text-sm text-gray-500">Total Prayer Actions</div>
+              <div class="text-xs text-gray-400 mt-1">All-time prayer count</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

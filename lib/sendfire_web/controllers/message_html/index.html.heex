@@ -1,0 +1,270 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <% user = @current_scope.user %>
+  <% filter_links = [
+    {"inbox", "Inbox", "Latest messages sent to you", nil, "M3 8l7.89 5.26a2 2 0 002.22 0L21 8"},
+    {"sent", "Sent", "Messages you have sent", nil, "M17 8l4 4m0 0l-4 4m4-4H3"},
+    {"starred", "Starred", "Important conversations you saved", @starred_count,
+     "M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.974a1 1 0 00.95.69h4.18c.969 0 1.371 1.24.588 1.81l-3.384 2.46a1 1 0 00-.364 1.118l1.287 3.974c.3.921-.755 1.688-1.54 1.118l-3.385-2.46a1 1 0 00-1.175 0l-3.384 2.46c-.785.57-1.84-.197-1.54-1.118l1.287-3.974a1 1 0 00-.364-1.118L2.045 9.4c-.783-.57-.38-1.81.588-1.81h4.18a1 1 0 00.95-.69l1.286-3.974z"},
+    {"archived", "Archived", "Older conversations for reference", nil,
+     "M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"},
+    {"unread", "Unread", "Messages waiting for a response", @unread_count,
+     "M21 12.79V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6.79a2 2 0 00.895 1.664l7 4.667a2 2 0 002.21 0l7-4.667A2 2 0 0021 12.79z"}
+  ] %>
+  <% message_type_options = [
+    {"", "All message types"},
+    {"direct", "Direct Message"},
+    {"encouragement", "Words of Encouragement"},
+    {"partnership", "Partnership Inquiry"},
+    {"prayer_request", "Prayer Request"}
+  ] %>
+  <% type_option_labels = Map.new(message_type_options) %>
+  <% extra_params =
+    Enum.reject([type: @type, search: @search], fn {_k, v} -> v in [nil, ""] end) %>
+  <div class="min-h-screen bg-gray-50 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row gap-8">
+        <aside class="lg:w-72 space-y-6">
+          <div class="bg-white shadow-sm rounded-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-900">Mailbox</h2>
+            <p class="mt-1 text-sm text-gray-500">
+              Navigate your conversations and keep in touch with missionaries and supporters.
+            </p>
+
+            <a
+              href={~p"/messages/new"}
+              class="mt-6 inline-flex w-full items-center justify-center rounded-md bg-purple-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-purple-700 focus:outline-hidden focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+            >
+              <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4v16m8-8H4"
+                >
+                </path>
+              </svg>
+              Compose Message
+            </a>
+          </div>
+
+          <div class="bg-white shadow-sm rounded-lg p-4">
+            <nav class="space-y-2">
+              <%= for {key, label, description, count, icon} <- filter_links do %>
+                <% is_active = @filter == key %>
+                <a
+                  href={~p"/messages?#{[{:filter, key} | extra_params]}"}
+                  class={[
+                    "flex items-start rounded-md px-3 py-2 transition-colors duration-150",
+                    if(is_active,
+                      do: "bg-purple-50 text-purple-700 border border-purple-200",
+                      else: "text-gray-600 hover:bg-gray-50"
+                    )
+                  ]}
+                >
+                  <svg
+                    class={[
+                      "mt-1 h-5 w-5",
+                      if(is_active, do: "text-purple-500", else: "text-gray-400")
+                    ]}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.5"
+                      d={icon}
+                    >
+                    </path>
+                  </svg>
+                  <div class="ml-3 flex-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm font-medium">{label}</span>
+                      <%= if count && count > 0 do %>
+                        <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">{count}</span>
+                      <% end %>
+                    </div>
+                    <p class="text-xs text-gray-500">{description}</p>
+                  </div>
+                </a>
+              <% end %>
+            </nav>
+          </div>
+
+          <div class="bg-white shadow-sm rounded-lg p-4">
+            <form method="GET" action={~p"/messages"} class="space-y-3">
+              <input type="hidden" name="filter" value={@filter} />
+              <div>
+                <label for="search" class="block text-sm font-medium text-gray-700">Search</label>
+                <input
+                  id="search"
+                  name="search"
+                  type="text"
+                  value={@search}
+                  placeholder="Subject or message content"
+                  class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-purple-500 focus:ring-purple-500"
+                />
+              </div>
+              <div>
+                <label for="type" class="block text-sm font-medium text-gray-700">Filter by message type</label>
+                <select
+                  id="type"
+                  name="type"
+                  class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-xs focus:border-purple-500 focus:ring-purple-500"
+                >
+                  <option
+                    :for={{value, label} <- message_type_options}
+                    value={value}
+                    selected={to_string(@type) == value}
+                  >
+                    {label}
+                  </option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                class="inline-flex w-full items-center justify-center rounded-md border border-transparent bg-gray-900 px-3 py-2 text-sm font-medium text-white shadow-xs hover:bg-gray-800 focus:outline-hidden focus:ring-2 focus:ring-gray-700 focus:ring-offset-2"
+              >Apply</button>
+              <%= if @type not in [nil, ""] or @search not in [nil, ""] do %>
+                <a
+                  href={~p"/messages?filter=#{@filter}"}
+                  class="block text-center text-sm font-medium text-purple-600 hover:text-purple-500"
+                >Clear filters</a>
+              <% end %>
+            </form>
+          </div>
+        </aside>
+
+        <section class="flex-1 space-y-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="text-2xl font-semibold text-gray-900">Messages</h1>
+              <p class="mt-1 text-sm text-gray-500">
+                {String.capitalize(@filter)}
+                <%= if @type not in [nil, ""] do %>
+                  &middot; {Map.get(type_option_labels, @type, "Filtered")}
+                <% end %>
+                <%= if @search not in [nil, ""] do %>
+                  &middot; Searching &ldquo;{@search}&rdquo;
+                <% end %>
+              </p>
+            </div>
+            <%= if @unread_count > 0 do %>
+              <form method="POST" action={~p"/messages/mark-all-read"}>
+                <input
+                  type="hidden"
+                  name="_csrf_token"
+                  value={Plug.CSRFProtection.get_csrf_token()}
+                />
+                <button
+                  type="submit"
+                  class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-xs hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+                >
+                  Mark all as read
+                </button>
+              </form>
+            <% end %>
+          </div>
+
+          <div class="bg-white shadow-sm rounded-lg divide-y">
+            <%= if @messages.entries == [] do %>
+              <div class="flex flex-col items-center justify-center space-y-3 px-6 py-16 text-center text-gray-500">
+                <svg
+                  class="h-10 w-10 text-gray-300"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
+                </svg>
+                <p class="text-sm font-medium text-gray-700">No conversations found</p>
+                <p class="text-sm">Start a new conversation to see it appear here.</p>
+                <a
+                  href={~p"/messages/new"}
+                  class="inline-flex items-center rounded-md border border-transparent bg-purple-600 px-3 py-2 text-sm font-medium text-white shadow-xs hover:bg-purple-700 focus:outline-hidden focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+                >Compose your first message</a>
+              </div>
+            <% else %>
+              <%= for message <- @messages.entries do %>
+                <% is_sender = user && message.sender_id == user.id %>
+                <% counterparty = if is_sender, do: message.recipient, else: message.sender %>
+                <% status_classes = if message.is_read, do: "bg-white", else: "bg-purple-50" %>
+                <% type_labels = %{
+                  "direct" => "Direct",
+                  "encouragement" => "Encouragement",
+                  "partnership" => "Partnership",
+                  "prayer_request" => "Prayer Request"
+                } %>
+                <a
+                  href={~p"/messages/#{message.id}"}
+                  class={[
+                    "block px-6 py-5 transition-colors duration-150 hover:bg-purple-50/80",
+                    status_classes
+                  ]}
+                >
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-base font-semibold text-gray-900">
+                          {message.subject}
+                        </h2>
+                        <span class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-700">
+                          {Map.get(type_labels, message.type, "Message")}
+                        </span>
+                        <%= if (@thread_counts[message.thread_id] || 1) > 1 do %>
+                          <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                            {@thread_counts[message.thread_id]} messages
+                          </span>
+                        <% end %>
+                        <%= if !message.is_read && !is_sender do %>
+                          <span class="inline-flex items-center rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-medium text-white">New</span>
+                        <% end %>
+                        <%= if message.is_starred do %>
+                          <svg
+                            class="h-4 w-4 text-amber-400"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.974a1 1 0 00.95.69h4.18c.969 0 1.371 1.24.588 1.81l-3.384 2.46a1 1 0 00-.364 1.118l1.287 3.974c.3.921-.755 1.688-1.54 1.118l-3.385-2.46a1 1 0 00-1.175 0l-3.384 2.46c-.785.57-1.84-.197-1.54-1.118l1.287-3.974a1 1 0 00-.364-1.118L2.045 9.4c-.783-.57-.38-1.81.588-1.81h4.18a1 1 0 00.95-.69l1.286-3.974z" />
+                          </svg>
+                        <% end %>
+                      </div>
+                      <p class="mt-1 text-sm text-gray-500">
+                        {if is_sender, do: "To", else: "From"}
+                        <span class="font-medium text-gray-700">{(counterparty &&
+                                                                    counterparty.name) ||
+                          "Unknown user"}</span>
+                        &middot; {time_ago(message.inserted_at)}
+                      </p>
+                      <p class="mt-3 text-sm text-gray-600">
+                        {str_limit(Sendfire.Messaging.Message.preview(message), 160)}
+                      </p>
+                    </div>
+                    <div class="flex flex-col items-end space-y-2 text-xs text-gray-400">
+                      <span>{format_datetime(message.inserted_at)}</span>
+                      <%= if message.is_archived do %>
+                        <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 font-medium text-gray-600">Archived</span>
+                      <% end %>
+                    </div>
+                  </div>
+                </a>
+              <% end %>
+            <% end %>
+          </div>
+
+          <%= if @messages.total_pages > 1 do %>
+            <div class="bg-white shadow-sm rounded-lg p-4">
+              <.pagination_links pagination={@messages} path={~p"/messages"} params={@params} />
+            </div>
+          <% end %>
+        </section>
+      </div>
+    </div>
+  </div>
+</Layouts.app>
